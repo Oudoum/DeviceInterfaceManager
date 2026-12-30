@@ -75,14 +75,14 @@ public class ProfileService : IAsyncDisposable
     {
         if (simVar is { Name: "CAMERA STATE", Data: <= 6 })
         {
-            if (_deviceService.Inputs is not null)
-            {
-                foreach (Component component in _deviceService.Inputs.Switch.Components)
-                {
-                    SendEvent(component.Position, component.IsSet);
-                }
-                
-            }
+            // FIX RESYNC WITH SIM
+            // if (_deviceService.Inputs is not null)
+            // {
+            //     foreach (Component component in _deviceService.Inputs.Switch.Components)
+            //     {
+            //         SendEvent(component.Position, component.IsSet);
+            //     }
+            // }
         }
 
         foreach (OutputCreator outputCreator in _profileCreatorModel.OutputCreators.Where(x =>
@@ -179,17 +179,7 @@ public class ProfileService : IAsyncDisposable
         }
 
         StringBuilder stringBuilder = new(outputCreator.FlightSimValue);
-        if (outputCreator.Modifiers is not null)
-        {
-            foreach (IModifier modifier in outputCreator.Modifiers)
-            {
-                if (modifier.IsActive)
-                {
-                    modifier.Apply(ref stringBuilder);
-                }
-            }
-        }
-
+        outputCreator.Modifiers.ApplyAll(ref stringBuilder);
         outputCreator.Display?.SetDisplayValue(ref stringBuilder);
         SetSendOutput(outputCreator, stringBuilder);
     }
