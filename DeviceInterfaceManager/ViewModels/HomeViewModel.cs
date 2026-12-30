@@ -39,6 +39,8 @@ public partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     public partial ObservableCollection<ProfileMapping> ProfileMappings { get; set; } = [];
 
+    private ProfileMapping[] _savedProfileMappings = [];
+
     [ObservableProperty]
     public partial string? AircraftTitle { get; set; }
 
@@ -222,15 +224,17 @@ public partial class HomeViewModel : ObservableObject
             if (profileMappings is not null)
             {
                 ProfileMappings = profileMappings;
-                ProfileMappings.CollectionChanged += (_, _) => DeviceProfileListHasChanged = true;
-
-                OnProfileMappingPropertyChanged(ProfileMappings[^1], new PropertyChangedEventArgs(null));
-
-                foreach (ProfileMapping profileMapping in ProfileMappings)
-                {
-                    profileMapping.PropertyChanged += OnProfileMappingPropertyChanged;
-                }
+                _savedProfileMappings = [.. ProfileMappings.Select(m => m.Clone())];
             }
+        }
+
+        ProfileMappings.CollectionChanged += (_, _) => DeviceProfileListHasChanged = true;
+
+        OnProfileMappingPropertyChanged(ProfileMappings[^1], new PropertyChangedEventArgs(null));
+
+        foreach (ProfileMapping profileMapping in ProfileMappings)
+        {
+            profileMapping.PropertyChanged += OnProfileMappingPropertyChanged;
         }
 
         if (ProfileMappings.Count == 0)
@@ -254,30 +258,19 @@ public partial class HomeViewModel : ObservableObject
             return;
         }
 
-        if (ProfileMappings[^1] != changedProfileMapping &&
-            string.IsNullOrEmpty(changedProfileMapping.DeviceName) &&
-            string.IsNullOrEmpty(changedProfileMapping.Id) &&
-            string.IsNullOrEmpty(changedProfileMapping.Aircraft))
+        if (ProfileMappings[^1] != changedProfileMapping
+            && string.IsNullOrEmpty(changedProfileMapping.DeviceName)
+            && string.IsNullOrEmpty(changedProfileMapping.ProfileName))
         {
             RemoveProfileMapping(changedProfileMapping);
-            DeviceProfileListHasChanged = true;
-            return;
         }
 
-        if (ProfileMappings[^1] != changedProfileMapping)
+        if (!string.IsNullOrEmpty(ProfileMappings[^1].Id) || !string.IsNullOrEmpty(ProfileMappings[^1].ProfileName))
         {
-            return;
+            AddProfileMapping();
         }
 
-        if (string.IsNullOrEmpty(changedProfileMapping.DeviceName) &&
-            string.IsNullOrEmpty(changedProfileMapping.Id) &&
-            string.IsNullOrEmpty(changedProfileMapping.Aircraft))
-        {
-            return;
-        }
-
-        AddProfileMapping();
-        DeviceProfileListHasChanged = true;
+        DeviceProfileListHasChanged = !ProfileMappings.SequenceEqual(_savedProfileMappings, ProfileMapping.EqualityComparer);
     }
 
     private void AddProfileMapping()
@@ -293,13 +286,14 @@ public partial class HomeViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    private bool _deviceProfileListHasChanged;
+    public partial bool DeviceProfileListHasChanged { get; set; }
 
     [RelayCommand]
     public void SaveProfileMappings()
     {
         string serialize = JsonSerializer.Serialize(ProfileMappings);
         File.WriteAllText(App.MappingsFile, serialize);
+        _savedProfileMappings = [.. ProfileMappings.Select(m => m.Clone())];
         DeviceProfileListHasChanged = false;
     }
 
