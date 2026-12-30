@@ -21,7 +21,7 @@ public abstract partial class BaseCreatorViewModel : ObservableObject
             return;
         }
 
-        Preconditions = new ObservableCollection<PreconditionModel>(preconditions.Select(precondition => new PreconditionModel(precondition, outputCreators)));
+        Preconditions = [.. preconditions.Select(precondition => new PreconditionModel(precondition, outputCreators))];
         SelectedPrecondition = Preconditions.FirstOrDefault();
         SelectedOutputCreator = OutputCreators.FirstOrDefault(oc => SelectedPrecondition is not null && oc.Id == SelectedPrecondition.ReferenceId);
     }
@@ -33,9 +33,8 @@ public abstract partial class BaseCreatorViewModel : ObservableObject
             return null;
         }
 
-        List<Precondition> preconditions = [];
-        preconditions.AddRange(Preconditions);
-        return preconditions.ToArray();
+        List<Precondition> preconditions = [.. Preconditions];
+        return [.. preconditions];
     }
 
     public IEnumerable<OutputCreator> OutputCreators { get; set; }
