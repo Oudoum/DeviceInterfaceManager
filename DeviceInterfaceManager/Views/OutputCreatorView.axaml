@@ -21,7 +21,7 @@
         <converters:IndexToVisibilityConverter x:Key="IndexToVisibilityConverter" />
     </UserControl.Resources>
 
-    <Grid>
+    <Grid RowDefinitions="* Auto">
         <TabControl>
             <TabItem Header="Output">
                 <StackPanel Margin="20" Spacing="25">
@@ -68,7 +68,7 @@
                                           ItemsSource="{Binding Components}">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate>
-                                            <TextBlock Name="PositionTextBlock" Text="{Binding Name}"
+                                            <TextBlock Name="PositionTextBlock" Text="{Binding}"
                                                        Background="Transparent">
                                                 <Interaction.Behaviors>
                                                     <EventTriggerBehavior EventName="PointerEntered">
@@ -199,8 +199,7 @@
 
                 </StackPanel>
             </TabItem>
-
-            <TabItem Header="Modify">
+            <TabItem Header="Modifiers">
                 <TabItem.DataTemplates>
 
                     <!-- Transformation -->
@@ -221,7 +220,7 @@
                                                       OffContent="" />
                                         <TextBlock Text="Transformation"
                                                    FontWeight="Bold"
-                                                   Width="100"
+                                                   Width="110"
                                                    VerticalAlignment="Center" />
                                         <TextBlock VerticalAlignment="Center"
                                                    Text="{Binding Expression}" />
@@ -236,9 +235,9 @@
                             <Grid.ContextFlyout>
                                 <ui:FACommandBarFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
                                     <ui:FACommandBarButton ToolTip.Tip="Delete"
-                                                         Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
+                                                           Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
                                                          FallbackValue={x:Null}}"
-                                                         CommandParameter="{Binding}">
+                                                           CommandParameter="{Binding}">
                                         <ui:FACommandBarButton.IconSource>
                                             <ui:FAPathIconSource Data="{StaticResource TrashCanOutline}" />
                                         </ui:FACommandBarButton.IconSource>
@@ -266,7 +265,7 @@
                                                       OffContent="" />
                                         <TextBlock Text="Comparison"
                                                    FontWeight="Bold"
-                                                   Width="100"
+                                                   Width="110"
                                                    VerticalAlignment="Center" />
                                         <TextBlock VerticalAlignment="Center">
                                             <TextBlock.Text>
@@ -306,9 +305,9 @@
                             <Grid.ContextFlyout>
                                 <ui:FACommandBarFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
                                     <ui:FACommandBarButton ToolTip.Tip="Delete"
-                                                         Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
+                                                           Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
                                                          FallbackValue={x:Null}}"
-                                                         CommandParameter="{Binding}">
+                                                           CommandParameter="{Binding}">
                                         <ui:FACommandBarButton.IconSource>
                                             <ui:FAPathIconSource Data="{StaticResource TrashCanOutline}" />
                                         </ui:FACommandBarButton.IconSource>
@@ -336,7 +335,7 @@
                                                       OffContent="" />
                                         <TextBlock Text="Interpolation"
                                                    FontWeight="Bold"
-                                                   Width="100"
+                                                   Width="110"
                                                    VerticalAlignment="Center" />
                                         <TextBlock VerticalAlignment="Center">
                                             <TextBlock.Text>
@@ -386,9 +385,9 @@
                             <Grid.ContextFlyout>
                                 <ui:FACommandBarFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
                                     <ui:FACommandBarButton ToolTip.Tip="Delete"
-                                                         Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
+                                                           Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
                                                          FallbackValue={x:Null}}"
-                                                         CommandParameter="{Binding}">
+                                                           CommandParameter="{Binding}">
                                         <ui:FACommandBarButton.IconSource>
                                             <ui:FAPathIconSource Data="{StaticResource TrashCanOutline}" />
                                         </ui:FACommandBarButton.IconSource>
@@ -416,7 +415,7 @@
                                                       OffContent="" />
                                         <TextBlock Text="Padding"
                                                    FontWeight="Bold"
-                                                   Width="100"
+                                                   Width="110"
                                                    VerticalAlignment="Center" />
                                         <TextBlock VerticalAlignment="Center">
                                             <TextBlock.Text>
@@ -449,9 +448,9 @@
                             <Grid.ContextFlyout>
                                 <ui:FACommandBarFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
                                     <ui:FACommandBarButton ToolTip.Tip="Delete"
-                                                         Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
+                                                           Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
                                                          FallbackValue={x:Null}}"
-                                                         CommandParameter="{Binding}">
+                                                           CommandParameter="{Binding}">
                                         <ui:FACommandBarButton.IconSource>
                                             <ui:FAPathIconSource Data="{StaticResource TrashCanOutline}" />
                                         </ui:FACommandBarButton.IconSource>
@@ -479,7 +478,7 @@
                                                       OffContent="" />
                                         <TextBlock Text="Inserting"
                                                    FontWeight="Bold"
-                                                   Width="100"
+                                                   Width="110"
                                                    VerticalAlignment="Center" />
                                         <TextBlock VerticalAlignment="Center">
                                             <TextBlock.Text>
@@ -507,9 +506,9 @@
                             <Grid.ContextFlyout>
                                 <ui:FACommandBarFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
                                     <ui:FACommandBarButton ToolTip.Tip="Delete"
-                                                         Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
+                                                           Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
                                                          FallbackValue={x:Null}}"
-                                                         CommandParameter="{Binding}">
+                                                           CommandParameter="{Binding}">
                                         <ui:FACommandBarButton.IconSource>
                                             <ui:FAPathIconSource Data="{StaticResource TrashCanOutline}" />
                                         </ui:FACommandBarButton.IconSource>
@@ -537,7 +536,7 @@
                                                       OffContent="" />
                                         <TextBlock Text="Substring"
                                                    FontWeight="Bold"
-                                                   Width="100"
+                                                   Width="110"
                                                    VerticalAlignment="Center" />
                                         <TextBlock VerticalAlignment="Center">
                                             <TextBlock.Text>
@@ -553,29 +552,29 @@
                                             HorizontalAlignment="Center"
                                             Spacing="5">
                                     <ui:FANumberBox PlaceholderText="Start"
-                                                  Width="100"
-                                                  Minimum="0"
-                                                  Maximum="255"
-                                                  AcceptsExpression="True"
-                                                  SpinButtonPlacementMode="Compact"
-                                                  Value="{Binding Start,
+                                                    Width="100"
+                                                    Minimum="0"
+                                                    Maximum="255"
+                                                    AcceptsExpression="True"
+                                                    SpinButtonPlacementMode="Compact"
+                                                    Value="{Binding Start,
                                               Converter={StaticResource DoubleToIntConverter}}" />
                                     <ui:FANumberBox PlaceholderText="End"
-                                                  Width="100"
-                                                  Minimum="0"
-                                                  Maximum="255"
-                                                  AcceptsExpression="True"
-                                                  SpinButtonPlacementMode="Compact"
-                                                  Value="{Binding End,
+                                                    Width="100"
+                                                    Minimum="0"
+                                                    Maximum="255"
+                                                    AcceptsExpression="True"
+                                                    SpinButtonPlacementMode="Compact"
+                                                    Value="{Binding End,
                                               Converter={StaticResource DoubleToIntConverter}}" />
                                 </StackPanel>
                             </Expander>
                             <Grid.ContextFlyout>
                                 <ui:FACommandBarFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
                                     <ui:FACommandBarButton ToolTip.Tip="Delete"
-                                                         Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
+                                                           Command="{Binding $parent[UserControl].((vm:OutputCreatorViewModel)DataContext).RemoveModifierCommand,
                                                          FallbackValue={x:Null}}"
-                                                         CommandParameter="{Binding}">
+                                                           CommandParameter="{Binding}">
                                         <ui:FACommandBarButton.IconSource>
                                             <ui:FAPathIconSource Data="{StaticResource TrashCanOutline}" />
                                         </ui:FACommandBarButton.IconSource>
@@ -586,7 +585,7 @@
                     </DataTemplate>
 
                     <!-- Blinking -->
-                    <DataTemplate DataType="{x:Type modifiers:Substring}">
+                    <DataTemplate DataType="{x:Type modifiers:Blinking}">
                         <TextBlock Text="Work in progress!" />
                     </DataTemplate>
 
@@ -620,7 +619,8 @@
                                           CommandParameter="{Binding $self.Header}" />
                                 <MenuItem Header="Blinking"
                                           Command="{Binding AddModifierCommand}"
-                                          CommandParameter="{Binding $self.Header}" />
+                                          CommandParameter="{Binding $self.Header}"
+                                          IsEnabled="False" />
                             </MenuFlyout>
                         </DropDownButton.Flyout>
                     </DropDownButton>
@@ -650,7 +650,7 @@
                         </Style>
                     </Grid.Styles>
 
-                    <ScrollViewer Grid.Row="1">
+                    <ScrollViewer Grid.Row="1" Height="384">
                         <ItemsControl ItemsSource="{Binding ModifiersCollection}"
                                       Classes="ItemsDragAndDrop" />
                     </ScrollViewer>
@@ -738,9 +738,34 @@
                 </StackPanel>
             </TabItem>
 
-            <TabItem Header="Precondition">
+            <TabItem Header="Preconditions">
                 <local:PreconditionView />
             </TabItem>
         </TabControl>
+
+        <Border Grid.Row="1"
+                CornerRadius="10" BorderThickness="1" BorderBrush="Gray"
+                Padding="10,5"
+                Margin="10">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBox MinWidth="140" PlaceholderText="Raw Value"
+                         Text="{Binding RawValue}" />
+                <ToggleButton IsChecked="{Binding IsTestEnabled}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Path Fill="White" Data="{StaticResource FlaskOutline}" />
+                        <TextBlock Text="Test" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ToggleButton>
+                <Label VerticalContentAlignment="Center" Padding="20 0" CornerRadius="20"
+                       Background="#262626"
+                       Content="{Binding ModifiersCollection.Count, StringFormat='{}{0} Modifiers', FallbackValue=0 Modifiers}" />
+                <SelectableTextBlock MinWidth="140"
+                                     VerticalAlignment="Center"
+                                     Padding="5"
+                                     Background="#262626"
+                                     Text="{Binding FinalValue, FallbackValue=?}" />
+            </StackPanel>
+        </Border>
+
     </Grid>
 </UserControl>
