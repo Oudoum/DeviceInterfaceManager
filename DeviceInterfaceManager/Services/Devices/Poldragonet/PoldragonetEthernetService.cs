@@ -20,7 +20,7 @@ public class PoldragonetEthernetService : DeviceServiceBase
 
     private ushort _commandCounter;
 
-    public PoldragonetEthernetService(string? iPAddress, ILogger logger)
+    public PoldragonetEthernetService(string? iPAddress, ILogger logger) : base(logger)
     {
         _logger = logger;
 
