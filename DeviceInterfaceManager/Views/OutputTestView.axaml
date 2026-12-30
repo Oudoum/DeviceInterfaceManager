@@ -3,7 +3,6 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:DeviceInterfaceManager.ViewModels"
-             xmlns:devices="clr-namespace:DeviceInterfaceManager.Models.Devices"
              mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
              x:CompileBindings="True"
              x:Class="DeviceInterfaceManager.Views.OutputTestView"
@@ -76,16 +75,16 @@
                         </DataGrid.Styles>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Position"
-                                                Binding="{ReflectionBinding Position}" />
+                                                Binding="{ReflectionBinding Value.Position}" />
                             <DataGridTemplateColumn Header="On/Off"
                                                     SortMemberPath="IsSet">
                                 <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate DataType="devices:Component">
+                                    <DataTemplate>
                                         <CheckBox
                                             Command="{Binding $parent.((vm:OutputTestViewModel)DataContext).TurnLedOnOffCommand,
                                             FallbackValue={x:Null}}"
-                                            CommandParameter="{Binding}"
-                                            IsChecked="{Binding IsSet}"
+                                            CommandParameter="{Binding Value}"
+                                            IsChecked="{Binding Value.IsSet}"
                                             HorizontalAlignment="Center"
                                             IsTabStop="False" />
                                     </DataTemplate>
@@ -136,16 +135,16 @@
                         </DataGrid.Styles>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Position"
-                                                Binding="{ReflectionBinding Position}" />
+                                                Binding="{ReflectionBinding Value.Position}" />
                             <DataGridTemplateColumn Header="On/Off"
                                                     SortMemberPath="IsSet">
                                 <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate DataType="devices:Component">
+                                    <DataTemplate>
                                         <CheckBox
                                             Command="{Binding $parent.((vm:OutputTestViewModel)DataContext).TurnDatalineOnOffCommand,
                                             FallbackValue={x:Null}}"
-                                            CommandParameter="{Binding}"
-                                            IsChecked="{Binding IsSet}"
+                                            CommandParameter="{Binding Value}"
+                                            IsChecked="{Binding Value.IsSet}"
                                             HorizontalAlignment="Center"
                                             IsTabStop="False" />
                                     </DataTemplate>
@@ -196,30 +195,30 @@
                         </DataGrid.Styles>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Position"
-                                                Binding="{ReflectionBinding Position}" />
+                                                Binding="{ReflectionBinding Value.Position}" />
                             <DataGridTemplateColumn Header="Value"
                                                     SortMemberPath="Value">
                                 <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate DataType="devices:Component">
+                                    <DataTemplate>
                                         <TextBox
                                             PlaceholderText="Data"
                                             HorizontalAlignment="Center"
                                             HorizontalContentAlignment="Center"
                                             FontSize="18"
                                             MinWidth="100"
-                                            Text="{Binding StringValue}"
+                                            Text="{Binding Value.StringValue}"
                                             FontWeight="Bold" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <DataGridTemplateColumn Header="Set">
                                 <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate DataType="devices:Component">
+                                    <DataTemplate>
                                         <Button
                                             Content="Ok"
                                             Command="{Binding $parent.((vm:OutputTestViewModel)DataContext).SetSevenSegmentCommand,
                                             FallbackValue={x:Null}}"
-                                            CommandParameter="{Binding}"
+                                            CommandParameter="{Binding Value}"
                                             HorizontalAlignment="Center"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -269,14 +268,14 @@
                         </DataGrid.Styles>
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Position"
-                                                Binding="{ReflectionBinding Position}" />
+                                                Binding="{ReflectionBinding Value.Position}" />
                             <DataGridTemplateColumn Header="Value"
                                                     SortMemberPath="Value">
                                 <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate DataType="devices:Component">
-                                        <Slider Value="{Binding Value}"
+                                    <DataTemplate>
+                                        <Slider Value="{Binding Value.Value}"
                                                 Maximum="255"
-                                                ToolTip.Tip="{Binding Value}"
+                                                ToolTip.Tip="{Binding Value.Value}"
                                                 ToolTip.VerticalOffset="10"
                                                 ToolTip.Placement="Top" />
                                     </DataTemplate>
@@ -284,12 +283,12 @@
                             </DataGridTemplateColumn>
                             <DataGridTemplateColumn Header="Set">
                                 <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate DataType="devices:Component">
+                                    <DataTemplate>
                                         <Button
                                             Content="Ok"
                                             Command="{Binding $parent.((vm:OutputTestViewModel)DataContext).SetAnalogCommand,
                                             FallbackValue={x:Null}}"
-                                            CommandParameter="{Binding}"
+                                            CommandParameter="{Binding Value}"
                                             HorizontalAlignment="Center"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>

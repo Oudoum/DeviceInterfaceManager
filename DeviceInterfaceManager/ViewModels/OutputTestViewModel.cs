@@ -1,8 +1,8 @@
 ﻿using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DeviceInterfaceManager.Models.Devices;
 using DeviceInterfaceManager.Services.Devices;
-using Component = DeviceInterfaceManager.Models.Devices.Component;
 
 namespace DeviceInterfaceManager.ViewModels;
 
@@ -16,7 +16,7 @@ public partial class OutputTestViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task TurnLedOnOff(Component component)
+    private async Task TurnLedOnOff(ComponentRuntimeState component)
     {
         await DeviceService.SetLedAsync(component.Position, component.IsSet);
     }
@@ -40,7 +40,7 @@ public partial class OutputTestViewModel : ObservableObject
             return;
         }
 
-        foreach (Component ledComponent in DeviceService.Outputs.Led.Components)
+        foreach (ComponentRuntimeState ledComponent in DeviceService.Outputs.Led.Components.Values)
         {
             ledComponent.IsSet = direction;
             await DeviceService.SetLedAsync(ledComponent.Position, direction);
@@ -48,7 +48,7 @@ public partial class OutputTestViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task TurnDatalineOnOff(Component component)
+    private async Task TurnDatalineOnOff(ComponentRuntimeState component)
     {
         await DeviceService.SetDatalineAsync(component.Position, component.IsSet);
     }
@@ -72,7 +72,7 @@ public partial class OutputTestViewModel : ObservableObject
             return;
         }
 
-        foreach (Component datalineComponent in DeviceService.Outputs.Dataline.Components)
+        foreach (ComponentRuntimeState datalineComponent in DeviceService.Outputs.Dataline.Components.Values)
         {
             datalineComponent.IsSet = direction;
             await DeviceService.SetDatalineAsync(datalineComponent.Position, direction);
@@ -80,7 +80,7 @@ public partial class OutputTestViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SetAnalog(Component component)
+    private async Task SetAnalog(ComponentRuntimeState component)
     {
         await DeviceService.SetAnalogAsync(component.Position, component.Value);
     }
@@ -104,7 +104,7 @@ public partial class OutputTestViewModel : ObservableObject
             return;
         }
 
-        foreach (Component analogComponent in DeviceService.Outputs.Analog.Components)
+        foreach (ComponentRuntimeState analogComponent in DeviceService.Outputs.Analog.Components.Values)
         {
             analogComponent.Value = value;
             await DeviceService.SetAnalogAsync(analogComponent.Position, value);
@@ -112,7 +112,7 @@ public partial class OutputTestViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SetSevenSegment(Component component)
+    private async Task SetSevenSegment(ComponentRuntimeState component)
     {
         if (component.StringValue is null)
         {
@@ -127,7 +127,7 @@ public partial class OutputTestViewModel : ObservableObject
     {
         await SetAllSevenSegments("8");
     }
-    
+
     [RelayCommand]
     private async Task ClearAllSevenSegments()
     {
@@ -141,7 +141,7 @@ public partial class OutputTestViewModel : ObservableObject
             return;
         }
 
-        foreach (Component segmentComponent in DeviceService.Outputs.SevenSegment.Components)
+        foreach (ComponentRuntimeState segmentComponent in DeviceService.Outputs.SevenSegment.Components.Values)
         {
             await DeviceService.SetSevenSegmentAsync(segmentComponent.Position, value);
         }
