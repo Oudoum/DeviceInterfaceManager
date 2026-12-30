@@ -98,34 +98,39 @@
                 </ui:FASettingsExpanderItem>
 
                 <!-- CPflight -->
-                <ui:FASettingsExpanderItem Content="CPflight USB">
+                <ui:FASettingsExpanderItem Content="CPflight USB"
+                                           IsVisible="False">
                     <ui:FASettingsExpanderItem.Footer>
                         <ToggleSwitch IsEnabled="False" />
                     </ui:FASettingsExpanderItem.Footer>
                 </ui:FASettingsExpanderItem>
 
-                <ui:FASettingsExpanderItem Content="CPflight Ethernet">
+                <ui:FASettingsExpanderItem Content="CPflight Ethernet"
+                                           IsVisible="False">
                     <ui:FASettingsExpanderItem.Footer>
                         <ToggleSwitch IsEnabled="False" />
                     </ui:FASettingsExpanderItem.Footer>
                 </ui:FASettingsExpanderItem>
 
                 <!-- HID -->
-                <ui:FASettingsExpanderItem Content="Human Interface Device [HID]">
+                <ui:FASettingsExpanderItem Content="Human Interface Device [HID]"
+                                           IsVisible="False">
                     <ui:FASettingsExpanderItem.Footer>
                         <ToggleSwitch IsEnabled="False" />
                     </ui:FASettingsExpanderItem.Footer>
                 </ui:FASettingsExpanderItem>
 
                 <!-- Arduino -->
-                <ui:FASettingsExpanderItem Content="Arduino">
+                <ui:FASettingsExpanderItem Content="Arduino"
+                                           IsVisible="False">
                     <ui:FASettingsExpanderItem.Footer>
                         <ToggleSwitch IsEnabled="False" />
                     </ui:FASettingsExpanderItem.Footer>
                 </ui:FASettingsExpanderItem>
 
                 <!-- SIOC -->
-                <ui:FASettingsExpanderItem Content="SIOC">
+                <ui:FASettingsExpanderItem Content="SIOC"
+                                           IsVisible="False">
                     <ui:FASettingsExpanderItem.Footer>
                         <ToggleSwitch IsEnabled="False" />
                     </ui:FASettingsExpanderItem.Footer>
@@ -167,11 +172,11 @@
 
                 <!-- Connections -->
                 <ui:FASettingsExpanderItem IsVisible="{Binding !!Settings.Connections.Count}">
-                    <ui:FASettingsExpanderItem.Footer>
+                    <ui:FASettingsExpanderItem.Content>
                         <ItemsControl ItemsSource="{Binding Settings.Connections}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid ColumnDefinitions="* *">
+                                    <Grid ColumnDefinitions="* *" HorizontalAlignment="Center">
                                         <TextBlock Grid.Column="0"
                                                    Text="{Binding DriverName}"
                                                    Margin="0 0 20 0" />
@@ -181,7 +186,7 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </ui:FASettingsExpanderItem.Footer>
+                    </ui:FASettingsExpanderItem.Content>
                 </ui:FASettingsExpanderItem>
             </ui:FASettingsExpander>
 
@@ -199,7 +204,7 @@
                 </ui:FASettingsExpanderItem>
             </ui:FASettingsExpander>
 
-            <ui:FASettingsExpander Header="Server">
+            <ui:FASettingsExpander Header="Server for Virtual Control Panel (VCP)">
                 <ui:FASettingsExpander.IconSource>
                     <ui:FAPathIconSource Data="{StaticResource ServerNetworkOutline}" />
                 </ui:FASettingsExpander.IconSource>
@@ -230,6 +235,14 @@
                                  HorizontalContentAlignment="Center"
                                  MinWidth="90"
                                  MaxWidth="180" />
+                    </ui:FASettingsExpanderItem.Footer>
+                </ui:FASettingsExpanderItem>
+
+                <ui:FASettingsExpanderItem Content="Virtual Control Panel (VCP)">
+                    <ui:FASettingsExpanderItem.Footer>
+                        <HyperlinkButton NavigateUri="https://github.com/Oudoum/VirtualControlPanel">
+                            <Svg Height="42" Path="/Assets/Images/github-mark-white.svg" />
+                        </HyperlinkButton>
                     </ui:FASettingsExpanderItem.Footer>
                 </ui:FASettingsExpanderItem>
 

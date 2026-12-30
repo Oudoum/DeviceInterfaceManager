@@ -34,7 +34,7 @@ public partial class SettingsViewModel : ObservableObject
     private CancellationTokenSource? _fdsUsbCts;
     private CancellationTokenSource? _fdsEnetCts;
     private CancellationTokenSource? _fsCockpitCts;
-    private CancellationTokenSource? _poldragonetEntetCts;
+    private CancellationTokenSource? _poldragonetEnetCts;
 
     public SettingsViewModel(ILogger<SettingsViewModel> logger, ObservableCollection<IDeviceService> inputOutputDevices, SignalRServerService signalRServerService, SignalRClientService signalRClientService, IDialogService dialogService)
     {
@@ -89,7 +89,7 @@ public partial class SettingsViewModel : ObservableObject
         _fdsUsbCts?.Cancel();
         _fdsEnetCts?.Cancel();
         _fsCockpitCts?.Cancel();
-        _poldragonetEntetCts?.Cancel();
+        _poldragonetEnetCts?.Cancel();
     }
 
     [ObservableProperty]
@@ -185,7 +185,7 @@ public partial class SettingsViewModel : ObservableObject
         _fdsUsbCts = new CancellationTokenSource();
         for (int i = 0; i < InterfaceItUsbService.TotalControllers; i++)
         {
-            InterfaceItUsbService interfaceItUsbService = new();
+            InterfaceItUsbService interfaceItUsbService = new(_logger);
             if (await interfaceItUsbService.ConnectAsync(_fdsUsbCts.Token) == ConnectionStatus.Connected)
             {
                 _inputOutputDevices.Add(interfaceItUsbService);
@@ -254,7 +254,7 @@ public partial class SettingsViewModel : ObservableObject
                 continue;
             }
 
-            FsCockpitSerialPortService fsCockpitService = new(fsCockpitConnection.ConnectionName, fsCockpitConnection.HasHighTensionDetents);
+            FsCockpitSerialPortService fsCockpitService = new(fsCockpitConnection.ConnectionName, fsCockpitConnection.HasHighTensionDetents, _logger);
             IDeviceService? deviceService = await fsCockpitService.GetDeviceServiceAsync(_fsCockpitCts.Token);
             if (deviceService is not null)
             {
@@ -274,7 +274,7 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (!Settings.PoldragonetEnet)
         {
-            await DisconnectAndRemove<PoldragonetEthernetService>(_poldragonetEntetCts);
+            await DisconnectAndRemove<PoldragonetEthernetService>(_poldragonetEnetCts);
             return;
         }
 
@@ -283,7 +283,7 @@ public partial class SettingsViewModel : ObservableObject
             return;
         }
 
-        _poldragonetEntetCts = new CancellationTokenSource();
+        _poldragonetEnetCts = new CancellationTokenSource();
         foreach (IConnection connection in Settings.Connections)
         {
             if (connection is not Connection poldragonetEthernetConnection ||
@@ -295,7 +295,7 @@ public partial class SettingsViewModel : ObservableObject
             }
 
             PoldragonetEthernetService poldragonetEthernetService = new(connection.ConnectionName, _logger);
-            if (await poldragonetEthernetService.ConnectAsync(_poldragonetEntetCts.Token) == ConnectionStatus.Connected)
+            if (await poldragonetEthernetService.ConnectAsync(_poldragonetEnetCts.Token) == ConnectionStatus.Connected)
             {
                 _inputOutputDevices.Add(poldragonetEthernetService);
             }
