@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Text;
@@ -7,7 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace DeviceInterfaceManager.Models;
 
-public partial class Display : ObservableObject, ICloneable
+public partial class Display : ObservableObject
 {
     public Display()
     {
@@ -34,8 +33,6 @@ public partial class Display : ObservableObject, ICloneable
             {
                 for (int i = Digits.Count - 1; i >= value; i--)
                 {
-                    Digits[i].IsDigitChecked = false;
-                    Digits[i].IsDecimalPointChecked = false;
                     Digits.RemoveAt(i);
                 }
 
@@ -49,7 +46,7 @@ public partial class Display : ObservableObject, ICloneable
         }
     }
 
-    public ObservableCollection<DigitFormatting> Digits { get; set; } = [new(1), new(2), new(3)];
+    public ObservableCollection<DigitFormatting> Digits { get; set; } = [];
 
     public void SetDisplayValue(ref StringBuilder value)
     {
@@ -134,8 +131,10 @@ public partial class Display : ObservableObject, ICloneable
         }
     }
 
-    public object Clone()
+    public Display Clone()
     {
-        throw new NotImplementedException();
+        Display clone = (Display)MemberwiseClone();
+        clone.Digits = [.. Digits];
+        return clone;
     }
 }
