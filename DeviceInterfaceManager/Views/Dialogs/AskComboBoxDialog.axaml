@@ -7,17 +7,12 @@
              x:Class="DeviceInterfaceManager.Views.Dialogs.AskComboBoxDialog"
              x:DataType="vm:AskComboBoxDialogModel">
     <StackPanel Orientation="Vertical">
-        <TextBlock Text="{Binding Title}" />
         <ComboBox Margin="0,20,0,10"
                   HorizontalAlignment="Stretch"
                   ItemsSource="{Binding ObservableCollection}"
-                  SelectedItem="{Binding SelectedItem}">
-            <ComboBox.ItemTemplate>
-                <DataTemplate>
-                    <TextBlock Text="{Binding DeviceName}" />
-                </DataTemplate>
-            </ComboBox.ItemTemplate>
-        </ComboBox>
+                  SelectedItem="{Binding SelectedItem}"
+                  DisplayMemberBinding="{Binding DeviceName}"
+                  PlaceholderText="Select a device..." />
         <TextBlock Height="24" Margin="0,10,0,10">
             <Run Text="Previous device: " />
             <Run Text="{Binding Text}" />
