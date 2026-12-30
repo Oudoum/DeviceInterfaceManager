@@ -12,10 +12,15 @@ public partial class Substring : ObservableObject, IModifier
     public partial int Start { get; set; }
 
     [ObservableProperty]
-    public partial int End { get; set; } = 7;
+    public partial int End { get; set; } = 1;
 
     public void Apply(ref StringBuilder value)
     {
+        if (!IsActive)
+        {
+            return;
+        }
+
         if (Start >= value.Length || Start > End)
         {
            value.Clear();
@@ -26,8 +31,8 @@ public partial class Substring : ObservableObject, IModifier
         value.Length = End - Start + 1;
     }
 
-    public object Clone()
+    public IModifier Clone()
     {
-        return MemberwiseClone();
+        return (Substring)MemberwiseClone();
     }
 }

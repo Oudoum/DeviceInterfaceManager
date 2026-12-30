@@ -44,7 +44,7 @@ public partial class Interpolation : ObservableObject, IModifier
     public partial bool IsActive { get; set; } = true;
 
     [ObservableProperty]
-    private ObservableCollection<InterpolationKeyValuePair> _values = [];
+    public partial ObservableCollection<InterpolationKeyValuePair> Values { get; set; }
 
     partial void OnValuesChanged(ObservableCollection<InterpolationKeyValuePair> value)
     {
@@ -110,6 +110,11 @@ public partial class Interpolation : ObservableObject, IModifier
 
     public void Apply(ref StringBuilder value)
     {
+        if (!IsActive)
+        {
+            return;
+        }
+
         string sValue = value.ToString();
         if (!double.TryParse(sValue, CultureInfo.InvariantCulture, out double simValue))
         {
@@ -171,13 +176,13 @@ public partial class Interpolation : ObservableObject, IModifier
         return Math.Abs(x1 - x2) < 0 ? new StringBuilder(y1.ToString(CultureInfo.InvariantCulture)) : new StringBuilder((y1 + (y2 - y1) / (x2 - x1) * (value - x1)).ToString(CultureInfo.InvariantCulture));
     }
 
-    public object Clone()
+    public IModifier Clone()
     {
         Interpolation clone = new();
         ObservableCollection<InterpolationKeyValuePair> valuePairs = [];
         foreach (InterpolationKeyValuePair keyValuePari in Values)
         {
-            InterpolationKeyValuePair value = (InterpolationKeyValuePair)keyValuePari.Clone();
+            InterpolationKeyValuePair value = keyValuePari.Clone();
             valuePairs.Add(value);
         }
         clone.Values = valuePairs;
@@ -191,7 +196,7 @@ public partial class Interpolation : ObservableObject, IModifier
         return pair.Value;
     }
 
-    public partial class InterpolationKeyValuePair : ObservableObject, ICloneable
+    public partial class InterpolationKeyValuePair : ObservableObject
     {
         public InterpolationKeyValuePair(double key, double value)
         {
@@ -204,9 +209,9 @@ public partial class Interpolation : ObservableObject, IModifier
         [ObservableProperty]
         public partial double Value { get; set; }
 
-        public object Clone()
+        public InterpolationKeyValuePair Clone()
         {
-            return MemberwiseClone();
+            return (InterpolationKeyValuePair)MemberwiseClone();
         }
     }
 }

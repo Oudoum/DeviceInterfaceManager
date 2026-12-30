@@ -16,6 +16,11 @@ public partial class Inserting : ObservableObject, IModifier
 
     public void Apply(ref StringBuilder value)
     {
+        if (!IsActive)
+        {
+            return;
+        }
+
         if (Text is null)
         {
             return;
@@ -24,8 +29,8 @@ public partial class Inserting : ObservableObject, IModifier
         value.Insert(Position, Text);
     }
 
-    public object Clone()
+    public IModifier Clone()
     {
-        return MemberwiseClone();
+        return (Inserting)MemberwiseClone();
     }
 }

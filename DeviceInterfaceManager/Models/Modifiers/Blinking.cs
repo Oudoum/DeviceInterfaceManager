@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -9,11 +10,16 @@ public class Blinking : ObservableObject, IModifier
 
     public void Apply(ref StringBuilder value)
     {
+        if (!IsActive)
+        {
+            return;
+        }
 
+        throw new NotImplementedException();
     }
 
-    public object Clone()
+    public IModifier Clone()
     {
-        return MemberwiseClone();
+        return (Blinking)MemberwiseClone();
     }
 }

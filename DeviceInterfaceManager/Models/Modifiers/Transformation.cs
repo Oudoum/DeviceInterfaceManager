@@ -16,6 +16,11 @@ public partial class Transformation : ObservableObject, IModifier
 
     public void Apply(ref StringBuilder value)
     {
+        if (!IsActive)
+        {
+            return;
+        }
+
         string expression = Expression.Replace("$", value.ToString());
         Expression calcExpression = new(expression);
 
@@ -36,8 +41,8 @@ public partial class Transformation : ObservableObject, IModifier
         }
     }
     
-    public object Clone()
+    public IModifier Clone()
     {
-        return MemberwiseClone();
+        return (Transformation)MemberwiseClone();
     }
 }

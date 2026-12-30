@@ -7,11 +7,9 @@ namespace DeviceInterfaceManager.Models.Modifiers;
 
 public partial class Comparison : ObservableObject, IModifier
 {
-    [ObservableProperty]
-    public partial bool IsActive { get; set; } = true;
+    [ObservableProperty] public partial bool IsActive { get; set; } = true;
 
-    [ObservableProperty]
-    public partial char Operator { get; set; } = Equal;
+    [ObservableProperty] public partial char Operator { get; set; } = Equal;
 
     public static char[] Operators => [Equal, NotEqual, GreaterThan, LessThan, GreaterThanOrEqual, LessThanOrEqual];
 
@@ -22,19 +20,21 @@ public partial class Comparison : ObservableObject, IModifier
     private const char GreaterThanOrEqual = '≥';
     private const char LessThanOrEqual = '≤';
 
-    [ObservableProperty]
-    public partial string Value { get; set; } = string.Empty;
+    [ObservableProperty] public partial string Value { get; set; } = "0";
 
-    [ObservableProperty]
-    public partial string TrueValue { get; set; } = string.Empty;
+    [ObservableProperty] public partial string TrueValue { get; set; } = "1";
 
-    [ObservableProperty]
-    public partial string FalseValue { get; set; } = string.Empty;
+    [ObservableProperty] public partial string FalseValue { get; set; } = "0";
 
     private const double Tolerance = 0.000001;
 
     public void Apply(ref StringBuilder value)
     {
+        if (!IsActive)
+        {
+            return;
+        }
+
         string sValue = value.ToString();
         bool comparison = false;
         bool isDouble;
@@ -62,7 +62,6 @@ public partial class Comparison : ObservableObject, IModifier
                 break;
 
             case false:
-                value = new StringBuilder();
                 break;
         }
     }
@@ -90,9 +89,9 @@ public partial class Comparison : ObservableObject, IModifier
             _ => false
         };
     }
-    
-    public object Clone()
+
+    public IModifier Clone()
     {
-        return MemberwiseClone();
+        return (Comparison)MemberwiseClone();
     }
 }

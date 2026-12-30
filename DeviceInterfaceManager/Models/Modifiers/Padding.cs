@@ -34,6 +34,11 @@ public partial class Padding : ObservableObject, IModifier
 
     public void Apply(ref StringBuilder value)
     {
+        if (!IsActive)
+        {
+            return;
+        }
+
         int fullLength = CountDecimalPoints(value) + Length;
 
         if (value.Length == fullLength)
@@ -81,8 +86,8 @@ public partial class Padding : ObservableObject, IModifier
         return count;
     }
 
-    public object Clone()
+    public IModifier Clone()
     {
-        return MemberwiseClone();
+        return (Padding)MemberwiseClone();
     }
 }
