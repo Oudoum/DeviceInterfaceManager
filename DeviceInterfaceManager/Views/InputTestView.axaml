@@ -39,8 +39,8 @@
                                        Margin="15 5 15 5">
                                 <TextBlock.Text>
                                     <MultiBinding StringFormat="{}{0} => {1}">
-                                        <Binding Path="Name" />
-                                        <Binding Path="Value" />
+                                        <Binding Path="Value.Name" />
+                                        <Binding Path="Value.Value" />
                                     </MultiBinding>
                                 </TextBlock.Text>
                             </TextBlock>
@@ -68,9 +68,9 @@
                             <ToggleSwitch FontSize="22"
                                           FontWeight="Bold"
                                           Margin="15 5 15 5"
-                                          IsChecked="{Binding IsSet}"
-                                          OnContent="{Binding Name}"
-                                          OffContent="{Binding Name}">
+                                          IsChecked="{Binding Value.IsSet}"
+                                          OnContent="{Binding Value.Name}"
+                                          OffContent="{Binding Value.Name}">
                                 <ToggleSwitch.Styles>
                                     <Style Selector="ToggleSwitch:checked /template/ Border#SwitchKnobBounds">
                                         <Setter Property="Background" Value="LimeGreen" />
