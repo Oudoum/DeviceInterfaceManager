@@ -6,7 +6,6 @@ namespace DeviceInterfaceManager.Views;
 
 public partial class MainWindow : Window
 {
-    
     public MainWindow()
     {
         InitializeComponent();
@@ -18,7 +17,7 @@ public partial class MainWindow : Window
         {
             return;
         }
-        
+
         DataTransfer data = new();
         DataTransferItem item = new();
         item.Set(DataFormat.CreateStringApplicationFormat("DeviceId"), ((IDeviceService)stackPanel.DataContext).Id);

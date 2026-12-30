@@ -28,8 +28,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     public partial ObservableCollection<IDeviceService> InputOutputDevices { get; set; }
 
-    [ObservableProperty]
-    public partial ObservableCollection<DeviceViewModel> DeviceViewModels { get; set; } = [];
+    private readonly ObservableCollection<DeviceViewModel> _deviceViewModels = [];
 
     [ObservableProperty]
     public partial ObservableObject? CurrentViewModel { get; set; }
@@ -61,12 +60,12 @@ public partial class MainWindowViewModel : ObservableObject
                 break;
 
             case IDeviceService inputOutputDevice:
-                DeviceViewModel? existingViewModel = DeviceViewModels.FirstOrDefault(vm => vm.DeviceService.Equals(inputOutputDevice));
+                DeviceViewModel? existingViewModel = _deviceViewModels.FirstOrDefault(vm => vm.DeviceService.Equals(inputOutputDevice));
                 if (existingViewModel is null)
                 {
                     DeviceViewModel newViewModel = new(inputOutputDevice);
                     CurrentViewModel = newViewModel;
-                    DeviceViewModels.Add(newViewModel);
+                    _deviceViewModels.Add(newViewModel);
                     break;
                 }
 
@@ -84,10 +83,10 @@ public partial class MainWindowViewModel : ObservableObject
 
         foreach (IDeviceService inputOutputDevice in e.OldItems)
         {
-            DeviceViewModel? viewModelToRemove = DeviceViewModels.FirstOrDefault(vm => vm.DeviceService.Equals(inputOutputDevice));
+            DeviceViewModel? viewModelToRemove = _deviceViewModels.FirstOrDefault(vm => vm.DeviceService.Equals(inputOutputDevice));
             if (viewModelToRemove is not null)
             {
-                DeviceViewModels.Remove(viewModelToRemove);
+                _deviceViewModels.Remove(viewModelToRemove);
             }
         }
     }
