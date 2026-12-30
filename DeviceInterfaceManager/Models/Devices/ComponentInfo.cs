@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text.Json.Serialization;
 using System.Threading.Tasks;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace DeviceInterfaceManager.Models.Devices;
 
@@ -13,36 +10,27 @@ public class ComponentInfo
     {
         First = first;
         Last = last;
-        Components = Component.GetComponents(first, last);
+        Components = GetPositions(first, last);
     }
-
-    public ComponentInfo(IEnumerable<Component> components)
-    {
-        var enumerable = components as Component[] ?? components.ToArray();
-        Components = enumerable;
-        First = enumerable.MinBy(x => x.Position)?.Position ?? 0;
-        Last = enumerable.MaxBy(x => x.Position)?.Position ?? 0;
-    }
-
-    public int Count => Components.Count();
 
     public int First { get; }
 
     public int Last { get; }
 
-    public IEnumerable<Component> Components { get; }
+    public Dictionary<int, ComponentRuntimeState> Components { get; }
 
-    public void UpdatePosition(int position, bool isSet)
+    private static Dictionary<int, ComponentRuntimeState> GetPositions(int first, int last)
     {
-        Component? component = Components.FirstOrDefault(c => c.Position == position);
-        component?.IsSet = isSet;
+        Dictionary<int, ComponentRuntimeState> positions = new();
+        for (int i = first; i <= last; i++)
+        {
+            positions.Add(i, new ComponentRuntimeState(i));
+        }
+
+        return positions;
     }
 
-    public void UpdatePosition(int position, int value)
-    {
-        Component? component = Components.FirstOrDefault(c => c.Position == position);
-        component?.Value = value;
-    }
+    public int Count => Components.Count;
 
     public async Task PerformOperationOnAllComponents(Func<int, Task> operationOnElement)
     {
@@ -51,51 +39,20 @@ public class ComponentInfo
             await operationOnElement(i);
         }
     }
-}
 
-public partial class Component : ObservableObject
-{
-    private Component(int position)
+    public void UpdatePosition(int position, bool isSet)
     {
-        Position = position;
-        Name = position.ToString();
+        GetComponent(position)?.IsSet = isSet;
     }
 
-    public Component(int position, string name)
+    public void UpdatePosition(int position, double value)
     {
-        Position = position;
-        Name = name;
+        GetComponent(position)?.Value = value;
     }
 
-    public int Position { get; }
-
-    [JsonIgnore] public string? Name { get; }
-
-    [ObservableProperty]
-    [JsonIgnore]
-    public partial bool IsSet { get; set; }
-
-    [ObservableProperty]
-    [JsonIgnore]
-    public partial int Value { get; set; }
-
-    [ObservableProperty]
-    [JsonIgnore]
-    public partial string? StringValue { get; set; }
-
-    public static IEnumerable<Component> GetComponents(int first, int last)
+    private ComponentRuntimeState? GetComponent(int position)
     {
-        List<Component> components = [];
-        if (first == 0 && last == 0)
-        {
-            return components;
-        }
-
-        for (int i = first; i <= last; i++)
-        {
-            components.Add(new Component(i));
-        }
-
-        return components;
+        Components.TryGetValue(position, out ComponentRuntimeState? component);
+        return component;
     }
 }
