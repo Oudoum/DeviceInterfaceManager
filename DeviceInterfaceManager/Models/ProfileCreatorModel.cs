@@ -53,7 +53,7 @@ public partial class ProfileCreatorModel : ObservableObject
     public partial ObservableCollection<OutputCreator> OutputCreators { get; set; } = [];
 }
 
-public partial class InputCreator : ObservableObject, IInputCreator, IActive, ICloneable
+public partial class InputCreator : ObservableObject, IInputCreator, IActive
 {
     [ObservableProperty]
     public partial Guid Id { get; set; } = Guid.NewGuid();
@@ -102,9 +102,9 @@ public partial class InputCreator : ObservableObject, IInputCreator, IActive, IC
     [ObservableProperty]
     public partial Precondition[]? Preconditions { get; set; }
 
-    public object Clone()
+    public InputCreator Clone()
     {
-        InputCreator clone = MemberwiseClone() as InputCreator ?? new InputCreator();
+        InputCreator clone = (InputCreator)MemberwiseClone();
         clone.Id = Guid.NewGuid();
         clone.Description = null;
 
@@ -118,7 +118,7 @@ public partial class InputCreator : ObservableObject, IInputCreator, IActive, IC
     }
 }
 
-public partial class OutputCreator : ObservableObject, IOutputCreator, IActive, ICloneable
+public partial class OutputCreator : ObservableObject, IOutputCreator, IActive
 {
     [ObservableProperty]
     public partial Guid Id { get; set; } = Guid.NewGuid();
@@ -169,9 +169,9 @@ public partial class OutputCreator : ObservableObject, IOutputCreator, IActive, 
     [ObservableProperty]
     public partial Precondition[]? Preconditions { get; set; }
 
-    public object Clone()
+    public OutputCreator Clone()
     {
-        OutputCreator clone = MemberwiseClone() as OutputCreator ?? new OutputCreator();
+        OutputCreator clone = (OutputCreator)MemberwiseClone();
         clone.Id = Guid.NewGuid();
         clone.Description = null;
         clone.OutputValue = null;
@@ -185,7 +185,7 @@ public partial class OutputCreator : ObservableObject, IOutputCreator, IActive, 
         clone.Modifiers = new IModifier[Modifiers.Length];
         for (int i = 0; i < Modifiers.Length; i++)
         {
-            clone.Modifiers[i] = (IModifier)Modifiers[i].Clone();
+            clone.Modifiers[i] = Modifiers[i].Clone();
         }
 
         return clone;
