@@ -433,19 +433,82 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
                 ModifiersCollection.Add(new Blinking());
                 break;
         }
+
+        ModifiersCollection.Add(modifier);
+        modifier.PropertyChanged += OnModifierOrDisplayPropertyChanged;
+        SetFinalValue();
     }
 
     [RelayCommand]
     private void RemoveModifier(IModifier modifier)
     {
         ModifiersCollection.Remove(modifier);
+        modifier.PropertyChanged -= OnModifierOrDisplayPropertyChanged;
+        SetFinalValue();
     }
 
     [ObservableProperty]
     public partial Display? Display { get; set; }
 
-    private async Task SetOutputPosition(int position, bool isEnabled)
+    partial void OnDisplayChanging(Display? oldValue, Display? newValue)
     {
+        if (oldValue is not null)
+        {
+            oldValue.PropertyChanged -= OnModifierOrDisplayPropertyChanged;
+            oldValue.Digits.CollectionChanged -= DigitsOnCollectionChanged;
+            foreach (DigitFormatting digit in oldValue.Digits)
+            {
+                digit.PropertyChanged -= OnModifierOrDisplayPropertyChanged;
+            }
+        }
+
+        if (newValue is not null)
+        {
+            newValue.PropertyChanged += OnModifierOrDisplayPropertyChanged;
+            newValue.Digits.CollectionChanged += DigitsOnCollectionChanged;
+            foreach (DigitFormatting digit in newValue.Digits)
+            {
+                digit.PropertyChanged += OnModifierOrDisplayPropertyChanged;
+            }
+        }
+
+        SetFinalValue();
+    }
+
+    private void DigitsOnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        SetFinalValue();
+
+        if (e.OldItems is not null)
+        {
+            foreach (object item in e.OldItems)
+            {
+                if (item is INotifyPropertyChanged notifyItem)
+                {
+                    notifyItem.PropertyChanged -= OnModifierOrDisplayPropertyChanged;
+                }
+            }
+        }
+
+        if (e.NewItems is null)
+        {
+            return;
+        }
+
+        {
+            foreach (object item in e.NewItems)
+            {
+                if (item is INotifyPropertyChanged notifyItem)
+                {
+                    notifyItem.PropertyChanged += OnModifierOrDisplayPropertyChanged;
+                }
+            }
+        }
+    }
+
+    private async Task SetOutputPosition(string? position, bool isEnabled)
+    {
+        int positionNumber = Convert.ToInt32(position);
         switch (OutputType)
         {
             case ProfileCreatorModel.Led:
@@ -475,6 +538,56 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
     [RelayCommand]
     private async Task PointerExitedComboBox(string? position)
     {
-        await SetOutputPosition(Convert.ToInt32(position), false);
+        await SetOutputPosition(position, false);
+    }
+
+    public bool IsTestEnabled
+    {
+        get;
+        set
+        {
+            field = value;
+            if (value)
+            {
+                SetFinalValue();
+                return;
+            }
+
+            FinalValue = "?";
+        }
+    }
+
+    public string RawValue
+    {
+        get;
+        set
+        {
+            field = value;
+            SetFinalValue();
+        }
+    } = "1";
+
+    private void SetFinalValue()
+    {
+        if (!IsTestEnabled)
+        {
+            return;
+        }
+
+        StringBuilder sb = new(RawValue);
+        ModifiersCollection.ApplyAll(ref sb);
+        if (IsDisplay)
+        {
+            Display?.SetDisplayValue(ref sb);
+        }
+        FinalValue = sb.ToString();
+    }
+
+    [ObservableProperty]
+    public partial string FinalValue { get; private set; } = "?";
+
+    private void OnModifierOrDisplayPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        SetFinalValue();
     }
 }
