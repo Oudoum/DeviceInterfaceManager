@@ -3,10 +3,11 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 
 namespace DeviceInterfaceManager.Services.Devices.FsCockpit;
 
-public class FsCockpitSerialPortService : SerialPortService
+public class FsCockpitSerialPortService: SerialPortService
 {
     public readonly Queue<byte> Buffer = [];
     public Predicate<byte>? GetResponse;
@@ -14,7 +15,7 @@ public class FsCockpitSerialPortService : SerialPortService
     public string SerialNumber { get; private set; } = string.Empty;
     public bool HasHighTensionDetents { get; private set; }
 
-    public FsCockpitSerialPortService(string portName, bool hasHighTensionDetents) : base(portName, 115200, true)
+    public FsCockpitSerialPortService(string portName, bool hasHighTensionDetents, ILogger logger) : base(portName, 115200, logger, true)
     {
         HasHighTensionDetents = hasHighTensionDetents;
     }
@@ -48,30 +49,30 @@ public class FsCockpitSerialPortService : SerialPortService
 
         IDeviceService? deviceService = PanelModelPrefix switch
         {
-            FsCockpitServiceBase.AirbusRmp => new FsCockpitAirbusRmpService(this),
-            FsCockpitServiceBase.AirbusFcuLite => new FsCockpitAirbusFcuLiteService(this),
-            FsCockpitServiceBase.AirbusEfisCpt => new FsCockpitAirbusEfisService(this),
-            FsCockpitServiceBase.AirbusEfisFo => new FsCockpitAirbusEfisService(this),
-            FsCockpitServiceBase.AirbusMcduLite => new FsCockpitAirbusMcduLiteService(this),
-            FsCockpitServiceBase.AirbusEcamSw => new FsCockpitAirbusEcamSwService(this),
-            FsCockpitServiceBase.AirbusTcasLpfo => new FsCockpitAirbusTcasLpfoService(this),
-            FsCockpitServiceBase.AirbusTpbp => new FsCockpitAirbusTpbpService(this),
-            FsCockpitServiceBase.AirbusAcp => new FsCockpitAirbusAcpService(this),
-            FsCockpitServiceBase.AirbusWrClp => new FsCockpitAirbusWrClpService(this),
-            FsCockpitServiceBase.AirbusMiniOvh => new FsCockpitAirbusMiniOvhService(this),
-            FsCockpitServiceBase.AirbusThrottleEsp => new FsCockpitAirbusThrottleService(this),
-            FsCockpitServiceBase.AirbusLeftOvh => new FsCockpitAirbusLeftOvhService(this),
-            FsCockpitServiceBase.AirbusRightOvh => new FsCockpitAirbusRightOvhService(this),
-            FsCockpitServiceBase.AirbusAdirsOvh => new FsCockpitAirbusAdirsOvhService(this),
-            FsCockpitServiceBase.AirbusAirconOvh => new FsCockpitAirbusAirconOvhService(this),
-            FsCockpitServiceBase.AirbusElecOvh => new FsCockpitAirbusElecOvhService(this),
-            FsCockpitServiceBase.AirbusFuelHydFire => new FsCockpitAirbusFuelHydFireService(this),
-            FsCockpitServiceBase.AirbusAbLgsPtiClk => new FsCockpitAirbusAbLgsPtiClkService(this),
-            FsCockpitServiceBase.AirbusN2PfdCpt => new FsCockpitAirbusN2PfdService(this),
-            FsCockpitServiceBase.AirbusN2PfdFo => new FsCockpitAirbusN2PfdService(this),
-            FsCockpitServiceBase.AirbusAcpPro => new FsCockpitAirbusAcpProService(this),
-            FsCockpitServiceBase.AirbusSidestickCpt => new FsCockpitAirbusSidestick(this),
-            FsCockpitServiceBase.AirbusSidestickFo => new FsCockpitAirbusSidestick(this),
+            FsCockpitServiceBase.AirbusRmp => new FsCockpitAirbusRmpService(this, Logger),
+            FsCockpitServiceBase.AirbusFcuLite => new FsCockpitAirbusFcuLiteService(this, Logger),
+            FsCockpitServiceBase.AirbusEfisCpt => new FsCockpitAirbusEfisService(this, Logger),
+            FsCockpitServiceBase.AirbusEfisFo => new FsCockpitAirbusEfisService(this, Logger),
+            FsCockpitServiceBase.AirbusMcduLite => new FsCockpitAirbusMcduLiteService(this, Logger),
+            FsCockpitServiceBase.AirbusEcamSw => new FsCockpitAirbusEcamSwService(this, Logger),
+            FsCockpitServiceBase.AirbusTcasLpfo => new FsCockpitAirbusTcasLpfoService(this, Logger),
+            FsCockpitServiceBase.AirbusTpbp => new FsCockpitAirbusTpbpService(this, Logger),
+            FsCockpitServiceBase.AirbusAcp => new FsCockpitAirbusAcpService(this, Logger),
+            FsCockpitServiceBase.AirbusWrClp => new FsCockpitAirbusWrClpService(this, Logger),
+            FsCockpitServiceBase.AirbusMiniOvh => new FsCockpitAirbusMiniOvhService(this, Logger),
+            FsCockpitServiceBase.AirbusThrottleEsp => new FsCockpitAirbusThrottleService(this, Logger),
+            FsCockpitServiceBase.AirbusLeftOvh => new FsCockpitAirbusLeftOvhService(this, Logger),
+            FsCockpitServiceBase.AirbusRightOvh => new FsCockpitAirbusRightOvhService(this, Logger),
+            FsCockpitServiceBase.AirbusAdirsOvh => new FsCockpitAirbusAdirsOvhService(this, Logger),
+            FsCockpitServiceBase.AirbusAirconOvh => new FsCockpitAirbusAirconOvhService(this, Logger),
+            FsCockpitServiceBase.AirbusElecOvh => new FsCockpitAirbusElecOvhService(this, Logger),
+            FsCockpitServiceBase.AirbusFuelHydFire => new FsCockpitAirbusFuelHydFireService(this, Logger),
+            FsCockpitServiceBase.AirbusAbLgsPtiClk => new FsCockpitAirbusAbLgsPtiClkService(this, Logger),
+            FsCockpitServiceBase.AirbusN2PfdCpt => new FsCockpitAirbusN2PfdService(this, Logger),
+            FsCockpitServiceBase.AirbusN2PfdFo => new FsCockpitAirbusN2PfdService(this, Logger),
+            FsCockpitServiceBase.AirbusAcpPro => new FsCockpitAirbusAcpProService(this, Logger),
+            FsCockpitServiceBase.AirbusSidestickCpt => new FsCockpitAirbusSidestick(this, Logger),
+            FsCockpitServiceBase.AirbusSidestickFo => new FsCockpitAirbusSidestick(this, Logger),
             _ => null
         };
 

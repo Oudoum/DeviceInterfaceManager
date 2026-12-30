@@ -1,4 +1,5 @@
 using DeviceInterfaceManager.Models.Devices;
+using Microsoft.Extensions.Logging;
 
 namespace DeviceInterfaceManager.Services.Devices.FsCockpit;
 
@@ -6,7 +7,7 @@ public class FsCockpitAirbusEfisService : FsCockpitServiceBase
 {
     private bool _skipNextEncoderFrame;
 
-    public FsCockpitAirbusEfisService(FsCockpitSerialPortService fsCockpitSerialPortService) : base(fsCockpitSerialPortService)
+    public FsCockpitAirbusEfisService(FsCockpitSerialPortService fsCockpitSerialPortService, ILogger logger) : base(fsCockpitSerialPortService, logger)
     {
         Inputs.Builder inputsBuilder = new();
         Outputs.Builder outputsBuilder = new();

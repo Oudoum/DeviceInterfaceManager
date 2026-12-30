@@ -1,10 +1,11 @@
 using DeviceInterfaceManager.Models.Devices;
+using Microsoft.Extensions.Logging;
 
 namespace DeviceInterfaceManager.Services.Devices.FsCockpit;
 
 public class FsCockpitAirbusAcpProService : FsCockpitAirbusAcpService
 {
-    public FsCockpitAirbusAcpProService(FsCockpitSerialPortService fsCockpitSerialPortService) : base(fsCockpitSerialPortService)
+    public FsCockpitAirbusAcpProService(FsCockpitSerialPortService fsCockpitSerialPortService, ILogger logger) : base(fsCockpitSerialPortService, logger)
     {
         Outputs.Builder outputsBuilder = new();
         Outputs = outputsBuilder.SetLedInfo(0, 18).SetDatalineInfo(0, 14).SetAnalogInfo(5, 8).Build();

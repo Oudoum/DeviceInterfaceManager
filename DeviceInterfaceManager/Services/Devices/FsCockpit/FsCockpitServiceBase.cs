@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Microsoft.Extensions.Logging;
 using Exception = System.Exception;
 
 namespace DeviceInterfaceManager.Services.Devices.FsCockpit;
@@ -15,7 +16,7 @@ public abstract class FsCockpitServiceBase : DeviceServiceBase
     protected readonly Queue<byte> Buffer;
     private readonly FsCockpitSerialPortService _serialPortService;
 
-    protected FsCockpitServiceBase(FsCockpitSerialPortService fsCockpitSerialPortService)
+    protected FsCockpitServiceBase(FsCockpitSerialPortService fsCockpitSerialPortService, ILogger logger) : base(logger)
     {
         Icon = (Geometry?)Application.Current!.FindResource("UsbPort");
         _serialPortService = fsCockpitSerialPortService;

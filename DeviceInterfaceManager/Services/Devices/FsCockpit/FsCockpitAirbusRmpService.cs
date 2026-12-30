@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using DeviceInterfaceManager.Models.Devices;
+using Microsoft.Extensions.Logging;
 
 namespace DeviceInterfaceManager.Services.Devices.FsCockpit;
 
 public class FsCockpitAirbusRmpService : FsCockpitServiceBase
 {
-    public FsCockpitAirbusRmpService(FsCockpitSerialPortService fsCockpitSerialPortService) : base(fsCockpitSerialPortService)
+    public FsCockpitAirbusRmpService(FsCockpitSerialPortService fsCockpitSerialPortService, ILogger logger) : base(fsCockpitSerialPortService, logger)
     {
         Inputs.Builder inputsBuilder = new();
         Outputs.Builder outputsBuilder = new();
