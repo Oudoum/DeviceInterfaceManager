@@ -4,7 +4,6 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DeviceInterfaceManager.Models;
-using DeviceInterfaceManager.Models.Devices;
 using DeviceInterfaceManager.Models.FlightSim.MSFS.PMDG;
 using DeviceInterfaceManager.Models.Modifiers;
 using DeviceInterfaceManager.Services.Devices;
@@ -23,7 +22,7 @@ public partial class InputCreatorViewModel : BaseCreatorViewModel, IInputCreator
         Description = _inputCreator.Description;
         InputType = inputCreator.InputType;
         Components = GetComponents(InputType);
-        Component = Components?.FirstOrDefault(x => x?.Position == inputCreator.Input);
+        Component = Components?.FirstOrDefault(x => x == inputCreator.Input);
         EventType = inputCreator.EventType;
         Event = inputCreator.Event;
         SearchPmdgEvent = Event;
@@ -49,7 +48,7 @@ public partial class InputCreatorViewModel : BaseCreatorViewModel, IInputCreator
     {
         if (InputType == ProfileCreatorModel.Switch && GetPosition && e.IsPressed)
         {
-            Component = Components?.FirstOrDefault(i => i?.Position == e.Position);
+            Component = Components?.FirstOrDefault(i => i == e.Position);
         }
     }
 
@@ -57,7 +56,7 @@ public partial class InputCreatorViewModel : BaseCreatorViewModel, IInputCreator
     {
         if (InputType == ProfileCreatorModel.Analog && GetPosition)
         {
-            Component = Components?.FirstOrDefault(i => i?.Position == e.Position);
+            Component = Components?.FirstOrDefault(i => i == e.Position);
         }
     }
 
@@ -65,7 +64,7 @@ public partial class InputCreatorViewModel : BaseCreatorViewModel, IInputCreator
     {
         _inputCreator.Description = GetDescription();
         _inputCreator.InputType = InputType;
-        _inputCreator.Input = Component?.Position;
+        _inputCreator.Input = Component;
         _inputCreator.EventType = EventType;
         _inputCreator.Event = Event;
         _inputCreator.DataPress = DataPress;
@@ -115,12 +114,12 @@ public partial class InputCreatorViewModel : BaseCreatorViewModel, IInputCreator
         }
     }
 
-    private IEnumerable<Component?>? GetComponents(string? value)
+    private IEnumerable<int>? GetComponents(string? value)
     {
         return value switch
         {
-            ProfileCreatorModel.Switch => DeviceService.Inputs?.Switch.Components,
-            ProfileCreatorModel.Analog => DeviceService.Inputs?.Analog.Components,
+            ProfileCreatorModel.Switch => DeviceService.Inputs?.Switch.Components.Keys,
+            ProfileCreatorModel.Analog => DeviceService.Inputs?.Analog.Components.Keys,
             _ => Components
         };
     }
@@ -128,10 +127,10 @@ public partial class InputCreatorViewModel : BaseCreatorViewModel, IInputCreator
     public static string[] InputTypes => [ProfileCreatorModel.Switch, ProfileCreatorModel.Analog];
 
     [ObservableProperty]
-    public partial IEnumerable<Component?>? Components { get; set; }
+    public partial IEnumerable<int>? Components { get; set; }
 
     [ObservableProperty]
-    public partial Component? Component { get; set; }
+    public partial int? Component { get; set; }
 
     public int? Input { get; set; }
 

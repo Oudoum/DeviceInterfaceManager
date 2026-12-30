@@ -73,7 +73,7 @@
                             <ComboBox Name="InputComboBox"
                                       HorizontalAlignment="Stretch"
                                       HorizontalContentAlignment="Center"
-                                      DisplayMemberBinding="{Binding Name}"
+                                      DisplayMemberBinding="{Binding}"
                                       SelectedItem="{Binding Component}"
                                       ItemsSource="{Binding Components}" />
                             <ToggleButton Content="?"
@@ -247,7 +247,7 @@
                 </StackPanel>
             </TabItem>
 
-            <TabItem Header="Interpolation" IsVisible="{Binding IsAnalog}">
+            <TabItem Header="Interpolations" IsVisible="{Binding IsAnalog}">
                 <Grid RowDefinitions="Auto *">
                     <StackPanel Grid.Row="0">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="20">
@@ -328,7 +328,7 @@
                 </Grid>
             </TabItem>
 
-            <TabItem Header="Precondition">
+            <TabItem Header="Preconditions">
                 <local:PreconditionView />
             </TabItem>
         </TabControl>
