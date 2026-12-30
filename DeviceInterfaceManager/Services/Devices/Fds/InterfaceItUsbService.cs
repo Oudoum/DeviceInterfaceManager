@@ -10,12 +10,13 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using DeviceInterfaceManager.Models.Devices;
+using Microsoft.Extensions.Logging;
 
 namespace DeviceInterfaceManager.Services.Devices.Fds;
 
 public partial class InterfaceItUsbService : DeviceServiceBase
 {
-    public InterfaceItUsbService()
+    public InterfaceItUsbService(ILogger logger) : base(logger)
     {
         Icon = (Geometry?)Application.Current!.FindResource("UsbPort");
     }

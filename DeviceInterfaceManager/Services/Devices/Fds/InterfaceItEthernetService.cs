@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -17,58 +18,69 @@ namespace DeviceInterfaceManager.Services.Devices.Fds;
 
 public class InterfaceItEthernetService : DeviceServiceBase
 {
-    private readonly ILogger _logger;
-
-    public InterfaceItEthernetService(string? iPAddress, ILogger logger)
+    public InterfaceItEthernetService(string? iPAddress, ILogger logger) : base(logger)
     {
-        _logger = logger;
         Id = iPAddress;
         Icon = (Geometry?)Application.Current!.FindResource("Ethernet");
     }
 
-    public override async Task SetLedAsync(int position, bool isEnabled)
+    private async Task WriteNetworkStreamAsync(string output, int position, string data)
     {
         try
         {
             if (_networkStream is not null)
             {
-                await _networkStream.WriteAsync(Encoding.ASCII.GetBytes("B1:LED:" + position + ":" + Convert.ToUInt16(isEnabled) + "\r\n"));
+                await _networkStream.WriteAsync(Encoding.ASCII.GetBytes($"B1:{output}:{position}:{data}\r\n"));
             }
         }
         catch (ObjectDisposedException e)
         {
-            _logger.LogError(e, "[{Id}] Network stream was disposed.", Id);
+            Logger.LogError(e, "[{Id}] Network stream was disposed.", Id);
         }
         catch (InvalidOperationException e)
         {
-            _logger.LogError(e, "[{Id}] Invalid operation occurred.", Id);
+            Logger.LogError(e, "[{Id}] Invalid operation occurred.", Id);
         }
         catch (IOException e)
         {
-            _logger.LogError(e, "[{Id}] I/O error occurred.", Id);
+            Logger.LogError(e, "[{Id}] I/O error occurred.", Id);
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("[{Id}] Operation was canceled.", Id);
+            Logger.LogWarning("[{Id}] Operation was canceled.", Id);
         }
     }
 
-    public override Task SetDatalineAsync(int position, bool isEnabled)
+    private async Task WriteNetworkStreamAsync(string output, int position, bool isEnabled)
     {
-        //Add
-        return Task.CompletedTask;
+        string data = Convert.ToUInt16(isEnabled).ToString();
+        await WriteNetworkStreamAsync(output, position, data);
     }
 
-    public override Task SetSevenSegmentAsync(int position, string data)
+    private async Task WriteNetworkStreamAsync(string output, int position, double value)
     {
-        //Add
-        return Task.CompletedTask;
+        string data = value.ToString(CultureInfo.GetCultureInfo("en-US"));
+        await WriteNetworkStreamAsync(output, position, data);
     }
 
-    public override Task SetAnalogAsync(int position, double value)
+    public override async Task SetLedAsync(int position, bool isEnabled)
     {
-        //Add
-        return Task.CompletedTask;
+        await WriteNetworkStreamAsync("LED", position, isEnabled);
+    }
+
+    public override async Task SetDatalineAsync(int position, bool isEnabled)
+    {
+        await WriteNetworkStreamAsync("DATALINE", position, isEnabled);
+    }
+
+    public override async Task SetSevenSegmentAsync(int position, string data)
+    {
+        await WriteNetworkStreamAsync("7SEGMENT", position, data);
+    }
+
+    public override async Task SetAnalogAsync(int position, double value)
+    {
+        await WriteNetworkStreamAsync("ANALOG", position, value);
     }
 
     public override async Task<ConnectionStatus> ConnectAsync(CancellationToken cancellationToken)
@@ -142,7 +154,7 @@ public class InterfaceItEthernetService : DeviceServiceBase
     {
         if (Id is null)
         {
-            _logger.LogWarning("Connection attempt failed: Id is null.");
+            Logger.LogWarning("Connection attempt failed: Id is null.");
             return false;
         }
 
@@ -154,7 +166,7 @@ public class InterfaceItEthernetService : DeviceServiceBase
     {
         if (Id is null)
         {
-            _logger.LogWarning("Connection attempt failed: Id is null.");
+            Logger.LogWarning("Connection attempt failed: Id is null.");
             return false;
         }
 
@@ -166,18 +178,18 @@ public class InterfaceItEthernetService : DeviceServiceBase
                 await _tcpClient.ConnectAsync(Id, TcpPort, cancellationToken);
                 _networkStream = _tcpClient.GetStream();
                 await GetInterfaceItEthernetDataAsync(cancellationToken);
-                _logger.LogInformation("[{Id}] Successfully connected to host.", Id);
+                Logger.LogInformation("[{Id}] Successfully connected to host.", Id);
                 return true;
             }
             catch (ArgumentNullException e)
             {
-                _logger.LogError(e, "[{Id}] ArgumentNullException: Invalid connection parameters.", Id);
+                Logger.LogError(e, "[{Id}] ArgumentNullException: Invalid connection parameters.", Id);
                 await CloseStream();
                 return false;
             }
             catch (SocketException e)
             {
-                _logger.LogError(e, "[{Id}] SocketException: Failed to connect to host.", Id);
+                Logger.LogError(e, "[{Id}] SocketException: Failed to connect to host.", Id);
                 await CloseStream();
                 return false;
             }
@@ -218,17 +230,17 @@ public class InterfaceItEthernetService : DeviceServiceBase
                 }
                 catch (ObjectDisposedException e)
                 {
-                    _logger.LogError(e, "[{Id}] Network stream was disposed.", Id);
+                    Logger.LogError(e, "[{Id}] Network stream was disposed.", Id);
                     return;
                 }
                 catch (InvalidOperationException e)
                 {
-                    _logger.LogError(e, "[{Id}] Invalid operation occurred.", Id);
+                    Logger.LogError(e, "[{Id}] Invalid operation occurred.", Id);
                     return;
                 }
                 catch (IOException e)
                 {
-                    _logger.LogError(e, "[{Id}] I/O error occurred.", Id);
+                    Logger.LogError(e, "[{Id}] I/O error occurred.", Id);
                     return;
                 }
                 catch (OperationCanceledException)
@@ -241,17 +253,17 @@ public class InterfaceItEthernetService : DeviceServiceBase
                     switch (ethernetData)
                     {
                         case "STATE=2":
-                            _logger.LogInformation("[{Id}] State two reached.", Id);
+                            Logger.LogInformation("[{Id}] State two reached.", Id);
                             isInitializing = true;
                             break;
 
                         case "STATE=3":
-                            _logger.LogInformation("[{Id}] State three reached.", Id);
+                            Logger.LogInformation("[{Id}] State three reached.", Id);
                             isSwitchIdentifying = true;
                             break;
 
                         case "STATE=4":
-                            _logger.LogInformation("[{Id}] State four reached.", Id);
+                            Logger.LogInformation("[{Id}] State four reached.", Id);
                             isInitializing = false;
                             isSwitchIdentifying = false;
                             break;
@@ -370,13 +382,17 @@ public class InterfaceItEthernetService : DeviceServiceBase
                 //Add
                 break;
 
-            case "ANALOG IN":
+            case "ANALOG":
                 inputsBuilder.SetAnalogInfo(GetComponentInfo(config));
                 break;
 
             case "PULSE WIDTH":
                 //Add
                 break;
+
+            case "LCD":
+                //Add
+            break;
         }
     }
 
@@ -397,15 +413,15 @@ public class InterfaceItEthernetService : DeviceServiceBase
         }
         catch (ObjectDisposedException e)
         {
-            _logger.LogError(e, "[{Id}] Network stream was disposed.", Id);
+            Logger.LogError(e, "[{Id}] Network stream was disposed.", Id);
         }
         catch (InvalidOperationException e)
         {
-            _logger.LogError(e, "[{Id}] Invalid operation occurred.", Id);
+            Logger.LogError(e, "[{Id}] Invalid operation occurred.", Id);
         }
         catch (IOException e)
         {
-            _logger.LogError(e, "[{Id}] I/O error occurred.", Id);
+            Logger.LogError(e, "[{Id}] I/O error occurred.", Id);
         }
         finally
         {
