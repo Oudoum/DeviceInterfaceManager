@@ -2,14 +2,16 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DeviceInterfaceManager.Models;
-using DeviceInterfaceManager.Models.Devices;
 using DeviceInterfaceManager.Models.FlightSim.MSFS.PMDG;
 using DeviceInterfaceManager.Models.Modifiers;
 using DeviceInterfaceManager.Services.Devices;
@@ -29,21 +31,21 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
         Components = GetComponents(OutputType);
         if (outputCreator.Outputs?.Length > 1)
         {
-            OutputsCollection = new ObservableCollection<int>(outputCreator.Outputs);
+            OutputsCollection = [.. outputCreator.Outputs];
             Position = 0;
         }
 
         if (outputCreator.Outputs?.Length > 0)
         {
-            Output = Components?.FirstOrDefault(x => x?.Position == outputCreator.Outputs[^1]);
+            Output = Components?.FirstOrDefault(x => x == outputCreator.Outputs[^1]);
         }
 
         DataType = outputCreator.DataType;
         Data = outputCreator.Data;
         SearchPmdgData = Data;
         Unit = outputCreator.Unit;
-        ModifiersCollection = new ObservableCollection<IModifier>(outputCreator.Modifiers ?? []); 
-        Display = outputCreator.Display;
+        ModifiersCollection = [.. outputCreator.Modifiers ?? []];
+        Display = outputCreator.Display?.Clone() ?? new Display();
     }
 
     public override Precondition[]? Copy()
@@ -52,7 +54,7 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
         _outputCreator.OutputType = OutputType;
         _outputCreator.Outputs = OutputsCollection.Count switch
         {
-            > 0 => OutputsCollection.ToArray(),
+            > 0 => [.. OutputsCollection],
             0 => GetOutputs(),
             _ => _outputCreator.Outputs
         };
@@ -61,12 +63,11 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
         _outputCreator.Unit = Unit;
         _outputCreator.Modifiers = ModifiersCollection.Count switch
         {
-            > 0 => ModifiersCollection.ToArray(),
+            > 0 => [.. ModifiersCollection],
             0 => null,
             _ => _outputCreator.Modifiers
         }; 
-        
-        _outputCreator.Display = Display;
+        _outputCreator.Display = IsDisplay ? Display : null;
         return base.Copy();
     }
 
@@ -77,7 +78,7 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
             return null;
         }
 
-        return [Output.Position];
+        return [Output.Value];
     }
 
     private string? GetDescription()
@@ -111,33 +112,27 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
         {
             case ProfileCreatorModel.Led:
             case ProfileCreatorModel.Dataline:
+            case ProfileCreatorModel.Analog:
                 Components = GetComponents(value);
+                IsDisplay = false;
                 break;
 
             case ProfileCreatorModel.SevenSegment:
                 Components = GetComponents(value);
                 IsDisplay = true;
-                Display = new Display();
-                return;
-
-            case ProfileCreatorModel.Analog:
-                Components = GetComponents(value);
                 break;
         }
-
-        IsDisplay = false;
-        Display = null;
     }
 
-    private IEnumerable<Component?>? GetComponents(string? value)
+    private IEnumerable<int>? GetComponents(string? value)
     {
         return value switch
         {
-            ProfileCreatorModel.Led => DeviceService.Outputs?.Led.Components,
-            ProfileCreatorModel.Dataline => DeviceService.Outputs?.Dataline.Components,
-            ProfileCreatorModel.SevenSegment => DeviceService.Outputs?.SevenSegment.Components,
-            ProfileCreatorModel.Analog => DeviceService.Outputs?.Analog.Components,
-            _ => Components
+            ProfileCreatorModel.Led => DeviceService.Outputs?.Led.Components.Keys,
+            ProfileCreatorModel.Dataline => DeviceService.Outputs?.Dataline.Components.Keys,
+            ProfileCreatorModel.SevenSegment => DeviceService.Outputs?.SevenSegment.Components.Keys,
+            ProfileCreatorModel.Analog => DeviceService.Outputs?.Analog.Components.Keys,
+            _ => null,
         };
     }
 
@@ -147,34 +142,36 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
     public static string[] OutputTypes => [ProfileCreatorModel.Led, ProfileCreatorModel.Dataline, ProfileCreatorModel.SevenSegment, ProfileCreatorModel.Analog];
 
     [ObservableProperty]
-    public partial IEnumerable<Component?>? Components { get; set; }
+    public partial IEnumerable<int>? Components { get; set; }
 
     [ObservableProperty]
-    public partial Component? Output { get; set; }
+    public partial int? Output { get; set; }
 
-    partial void OnOutputChanged(Component? value)
+    partial void OnOutputChanged(int? value)
     {
-        if (Position is not null)
+        Position = value;
+        if (value is null)
         {
-            Position = value?.Position;
+            return;
         }
 
+        int position = value.Value;
         switch (OutputType)
         {
             case ProfileCreatorModel.Led:
-                Task.Run(() => DeviceService.Outputs?.Led.PerformOperationOnAllComponents(async i => await DeviceService.SetLedAsync(i, false)));
+                Task.Run(async () => await DeviceService.SetLedAsync(position, false));
                 break;
 
             case ProfileCreatorModel.Dataline:
-                Task.Run(() => DeviceService.Outputs?.Dataline.PerformOperationOnAllComponents(async i => await DeviceService.SetDatalineAsync(i, false)));
+                Task.Run(async () => await DeviceService.SetDatalineAsync(position, false));
                 break;
 
             case ProfileCreatorModel.SevenSegment:
-                Task.Run(() => DeviceService.Outputs?.SevenSegment.PerformOperationOnAllComponents(async i => await DeviceService.SetSevenSegmentAsync(i, " ")));
+                Task.Run(async () => await DeviceService.SetSevenSegmentAsync(position, " "));
                 break;
-            
+
             case ProfileCreatorModel.Analog:
-                Task.Run(() => DeviceService.Outputs?.Analog.PerformOperationOnAllComponents(async i => await DeviceService.SetAnalogAsync(i, 0)));
+                Task.Run(async () => await DeviceService.SetAnalogAsync(position, 0));
                 break;
         }
     }
@@ -205,14 +202,14 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
     [RelayCommand]
     private void AddOutput()
     {
-        if (Output is null || OutputsCollection.Contains(Output.Position))
+        if (Output is null || OutputsCollection.Contains(Output.Value))
         {
             return;
         }
 
-        OutputsCollection.Add(Output.Position);
-        OutputsCollection = new ObservableCollection<int>(OutputsCollection.Order());
-        Position = Output.Position;
+        OutputsCollection.Add(Output.Value);
+        OutputsCollection = [.. OutputsCollection.Order()];
+        Position = Output;
     }
 
     public string? DataType
@@ -385,12 +382,12 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
 
         if (IsPmdg737 && typeof(B737.Data).GetField(Data)?.GetCustomAttribute<MarshalAsAttribute>() is { } attribute1 && attribute1.Value != UnmanagedType.ByValTStr && attribute1.SizeConst is var size1)
         {
-            return Enumerable.Range(0, size1).Select(i => i.ToString()).ToArray();
+            return [.. Enumerable.Range(0, size1).Select(i => i.ToString())];
         }
 
         if (IsPmdg777 && typeof(B777.Data).GetField(Data)?.GetCustomAttribute<MarshalAsAttribute>() is { } attribute2 && attribute2.Value != UnmanagedType.ByValTStr && attribute2.SizeConst is var size2)
         {
-            return Enumerable.Range(0, size2).Select(i => i.ToString()).ToArray();
+            return [.. Enumerable.Range(0, size2).Select(i => i.ToString())];
         }
 
         return [];
@@ -403,35 +400,39 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
     [RelayCommand]
     private void AddModifier(string type)
     {
+        IModifier modifier;
         switch (type)
         {
             case nameof(Transformation):
-                ModifiersCollection.Add(new Transformation());
+                modifier = new Transformation();
                 break;
 
             case nameof(Comparison):
-                ModifiersCollection.Add(new Comparison());
+                modifier = new Comparison();
                 break;
 
             case nameof(Interpolation):
-                ModifiersCollection.Add(new Interpolation());
+                modifier = new Interpolation();
                 break;
 
             case nameof(Padding):
-                ModifiersCollection.Add(new Padding());
+                modifier = new Padding();
                 break;
 
             case nameof(Inserting):
-                ModifiersCollection.Add(new Inserting());
+                modifier = new Inserting();
                 break;
 
             case nameof(Substring):
-                ModifiersCollection.Add(new Substring());
+                modifier = new Substring();
                 break;
 
             case nameof(Blinking):
-                ModifiersCollection.Add(new Blinking());
+                modifier = new Blinking();
                 break;
+
+            default:
+                return;
         }
 
         ModifiersCollection.Add(modifier);
@@ -512,19 +513,19 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
         switch (OutputType)
         {
             case ProfileCreatorModel.Led:
-                await DeviceService.SetLedAsync(position, isEnabled);
+                await DeviceService.SetLedAsync(positionNumber, isEnabled);
                 break;
 
             case ProfileCreatorModel.Dataline:
-                await DeviceService.SetDatalineAsync(position, isEnabled);
+                await DeviceService.SetDatalineAsync(positionNumber, isEnabled);
                 break;
 
             case ProfileCreatorModel.SevenSegment:
-                await DeviceService.SetSevenSegmentAsync(position, isEnabled ? "8" : " ");
+                await DeviceService.SetSevenSegmentAsync(positionNumber, isEnabled ? "8" : " ");
                 break;
             
             case ProfileCreatorModel.Analog:
-                await DeviceService.SetAnalogAsync(position, isEnabled ? 100 : 0);
+                await DeviceService.SetAnalogAsync(positionNumber, isEnabled ? 100 : 0);
                 break;
         }
     }
@@ -532,7 +533,7 @@ public partial class OutputCreatorViewModel : BaseCreatorViewModel, IOutputCreat
     [RelayCommand]
     private async Task PointerEnteredComboBox(string? position)
     {
-        await SetOutputPosition(Convert.ToInt32(position), true);
+        await SetOutputPosition(position, true);
     }
 
     [RelayCommand]
