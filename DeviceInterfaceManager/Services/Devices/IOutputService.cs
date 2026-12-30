@@ -5,7 +5,7 @@ namespace DeviceInterfaceManager.Services.Devices;
 
 public interface IOutputService
 {
-    public Outputs? Outputs { get; }
+    public IOutputs? Outputs { get; }
 
     public Task SetLedAsync(int position, bool isEnabled);
 

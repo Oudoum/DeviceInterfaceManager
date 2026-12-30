@@ -5,7 +5,7 @@ namespace DeviceInterfaceManager.Services.Devices;
 
 public interface IInputService
 {
-    public Inputs? Inputs { get; }
+    public IInputs? Inputs { get; }
     
     public event EventHandler<SwitchPositionChangedEventArgs> SwitchPositionChanged;
     public event EventHandler<AnalogValueChangedEventArgs> AnalogValueChanged;
@@ -17,8 +17,8 @@ public class SwitchPositionChangedEventArgs(int position, bool isPressed) : Even
     public readonly bool IsPressed = isPressed;
 }
 
-public class AnalogValueChangedEventArgs(int position, double value) : EventArgs
+public class AnalogValueChangedEventArgs(int position, int value) : EventArgs
 {
     public readonly int Position = position;
-    public readonly double Value = value;
+    public readonly int Value = value;
 }

@@ -4,12 +4,13 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using DeviceInterfaceManager.Models.Devices;
+using Microsoft.Extensions.Logging;
 
 namespace DeviceInterfaceManager.Services.Devices;
 
 public class DeviceSerialService : DeviceServiceBase
 {
-    public DeviceSerialService()
+    public DeviceSerialService(ILogger logger) : base(logger)
     {
         Id = "00000";
         DeviceName = "Debug";

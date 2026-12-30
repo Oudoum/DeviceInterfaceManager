@@ -3,15 +3,23 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Media;
 using DeviceInterfaceManager.Models.Devices;
+using Microsoft.Extensions.Logging;
 
 namespace DeviceInterfaceManager.Services.Devices;
 
 public abstract class DeviceServiceBase  : IDeviceService
 {
-    public Inputs? Inputs { get; protected set; }
+    protected readonly ILogger Logger;
+
+    protected DeviceServiceBase(ILogger logger)
+    {
+        Logger = logger;
+    }
+
+    public IInputs? Inputs { get; protected set; }
     public event EventHandler<SwitchPositionChangedEventArgs>? SwitchPositionChanged;
     public event EventHandler<AnalogValueChangedEventArgs>? AnalogValueChanged;
-    public Outputs? Outputs { get; protected set; }
+    public IOutputs? Outputs { get; protected set; }
     public abstract Task SetLedAsync(int position, bool isEnabled);
 
     public abstract Task SetDatalineAsync(int position, bool isEnabled);
