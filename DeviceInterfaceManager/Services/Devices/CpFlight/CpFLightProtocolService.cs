@@ -1,22 +1,25 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 using DeviceInterfaceManager.Models.Devices;
+using Microsoft.Extensions.Logging;
 
 namespace DeviceInterfaceManager.Services.Devices.CpFlight
 {
     public class CpFLightProtocolService : DeviceServiceBase
     {
-        public CpFLightProtocolService()
+        public CpFLightProtocolService(ILogger logger) : base(logger)
         {
             Inputs.Builder inputsBuilder = new();
+            Inputs = inputsBuilder.SetSwitchInfo(0, 1).Build();
             Outputs.Builder outputsBuilder = new();
-            Outputs = outputsBuilder.SetDatalineInfo( new ComponentInfo(
-            [
-                new Component(1, "MCP ON"),
-                new Component(2, "MCP OFF"),
-            ])).Build();
+            Outputs = outputsBuilder.SetLedInfo(0, 1).Build();
+            // Outputs = outputsBuilder.SetDatalineInfo( new ComponentInfo(
+            // [
+            //     new Component(1, "MCP ON"),
+            //     new Component(2, "MCP OFF"),
+            // ])).Build();
         }
-        
+
         public override Task SetLedAsync(int position, bool isEnabled)
         {
             return Task.CompletedTask;
@@ -51,9 +54,8 @@ namespace DeviceInterfaceManager.Services.Devices.CpFlight
         // {
         //     string hex = BitConverter.ToString(data);
         // }
-        
-        
-        
+
+
         // public required string DeviceName { get; init; }
         //
         // public required string DeviceDescription { get; init; }
