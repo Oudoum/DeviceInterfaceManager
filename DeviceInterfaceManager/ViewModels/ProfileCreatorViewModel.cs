@@ -99,10 +99,15 @@ public partial class ProfileCreatorViewModel : ObservableObject
     private async Task ChangeDeviceAsync(bool changeProfileName)
     {
         AskComboBoxDialogModel dialogModel = _dialogService.CreateViewModel<AskComboBoxDialogModel>();
-        dialogModel.Title = "Please select your device:";
         dialogModel.Text = InputOutputDevice?.DeviceName;
         dialogModel.ObservableCollection = _inputOutputDevices;
-        dialogModel.SelectedItem = InputOutputDevice;
+
+        if (_inputOutputDevices.Count == 1)
+        {
+            dialogModel.SelectedItem = _inputOutputDevices[0];
+        }
+
+        dialogModel.SelectedItem ??= InputOutputDevice;
 
         FAContentDialogResult result = await _dialogService.ShowContentDialogAsync(App.MainWindowViewModel, new ContentDialogSettings
         {
@@ -116,26 +121,27 @@ public partial class ProfileCreatorViewModel : ObservableObject
         IDeviceService? inputOutputDevice = dialogModel.SelectedItem;
         if (result == FAContentDialogResult.Primary && inputOutputDevice is not null)
         {
-            if (changeProfileName)
-            {
-                _previousProfileName = null;
-                string? profileName = await NameProfileAsync();
-                if (profileName is not null)
-                {
-                    ProfileCreatorModel = new ProfileCreatorModel();
-                    _previousProfileName = profileName;
-                    ProfileName = profileName;
-                    InputOutputDevice = inputOutputDevice;
-                    ProfileCreatorModel.DeviceName = InputOutputDevice.DeviceName;
-                    return;
-                }
+            await ChangeProfileName(changeProfileName);
+            InputOutputDevice = inputOutputDevice;
+            ProfileCreatorModel ??= new ProfileCreatorModel();
+            ProfileCreatorModel.DeviceName = InputOutputDevice.DeviceName;
+        }
+    }
 
-                _previousProfileName = ProfileName;
-                if (ProfileCreatorModel is null)
-                {
-                    InputOutputDevice = inputOutputDevice;
-                }
+    private async Task ChangeProfileName(bool changeProfileName)
+    {
+        if (changeProfileName)
+        {
+            _previousProfileName = null;
+            string? profileName = await NameProfileAsync();
+            if (profileName is not null)
+            {
+                _previousProfileName = profileName;
+                ProfileName = profileName;
+                return;
             }
+
+            _previousProfileName = ProfileName;
         }
     }
 
@@ -408,8 +414,8 @@ public partial class ProfileCreatorViewModel : ObservableObject
                 break;
         }
 
-        ProfileCreatorModel.InputCreators = new ObservableCollection<InputCreator>(sortedInputList);
-        ProfileCreatorModel.OutputCreators = new ObservableCollection<OutputCreator>(sortedOutputList);
+        ProfileCreatorModel.InputCreators = [.. sortedInputList];
+        ProfileCreatorModel.OutputCreators = [.. sortedOutputList];
 
         SetInfoBar(ProfileName + " successfully sorted.", FAInfoBarSeverity.Success);
     }
@@ -578,12 +584,12 @@ public partial class ProfileCreatorViewModel : ObservableObject
             switch (inputOutputCreator)
             {
                 case InputCreator inputCreator:
-                    clonedInputCreators.Add((InputCreator)inputCreator.Clone());
+                    clonedInputCreators.Add(inputCreator.Clone());
                     lastIndex = ProfileCreatorModel.InputCreators.IndexOf(inputCreator);
                     break;
 
                 case OutputCreator outputCreator:
-                    clonedOutputCreators.Add((OutputCreator)outputCreator.Clone());
+                    clonedOutputCreators.Add(outputCreator.Clone());
                     lastIndex = ProfileCreatorModel.OutputCreators.IndexOf(outputCreator);
                     break;
             }
@@ -699,7 +705,7 @@ public partial class ProfileCreatorViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    private bool _isStarted;
+    public partial bool IsStarted { get; set; }
 
     private ProfileService? _profile;
 
